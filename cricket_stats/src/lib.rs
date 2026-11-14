@@ -17,6 +17,20 @@ pub fn top_score(innings: u32, best: u32) -> Option<u32> {
         _ => Some(best),
     }
 }
+pub struct Innings {
+    pub runs: u32,
+    pub out: bool,
+}
+
+pub fn batting_average(innings: &[Innings]) -> Option<f64> {
+    let total: u32 = innings.iter().map(|i| i.runs).sum();
+    let outs = innings.iter().filter(|i| i.out).count();
+
+    if outs == 0 {
+        return None;
+    }
+    Some(total as f64 / outs as f64)
+}
 
 #[cfg(test)]
 mod test {
@@ -50,5 +64,31 @@ mod test {
     #[test]
     fn top_score_no_games_played() {
         assert_eq!(top_score(0, 0), None);
+    }
+    #[test]
+    fn batter_final_average_one_out() {
+        let innings = vec![
+            Innings {
+                runs: 50,
+                out: false,
+            },
+            Innings {
+                runs: 30,
+                out: false,
+            },
+            Innings {
+                runs: 10,
+                out: true,
+            },
+        ];
+        assert_eq!(batting_average(&innings), Some(90.0));
+    }
+    #[test]
+    fn batter_final_average_not_out() {
+        let innings = vec![Innings {
+            runs: 25,
+            out: false,
+        }];
+        assert_eq!(batting_average(&innings), None);
     }
 }
