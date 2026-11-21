@@ -1,5 +1,8 @@
 //! cricket_stats: the PC Badger App's stats engine, cricket functions with tests.
 
+// HashMap (a lookup table of name -> value) is used by total_runs in step 6.
+use std::collections::HashMap;
+
 /// 1 - runs_needed: how many runs are left
 pub fn runs_needed(target: u32, scored: u32) -> Result<u32, String> {
     if target > scored {
@@ -40,12 +43,21 @@ pub fn batting_average(innings: &[Innings]) -> Option<f64> {
     Some(total as f64 / outs as f64)
 }
 
-/// 6 - The test module
+/// 6 - total_runs: add up each batter's runs
+pub fn total_runs(innings: &[(String, u32)]) -> HashMap<String, u32> {
+    let mut totals: HashMap<String, u32> = HashMap::new();
+    for (name, runs) in innings {
+        *totals.entry(String::from(name)).or_insert(0) += runs;
+    }
+    totals
+}
+
+/// 7 - The test module
 #[cfg(test)]
 mod test {
     use super::*;
 
-    // 7 - The tests: two per function, one for each side
+    // 8 - The tests: both sides of every function, and total_runs
     #[test]
     fn runs_needed_gives_the_gap() {
         // 150 - 120 leaves 30 to get.
@@ -109,5 +121,16 @@ mod test {
             out: false,
         }];
         assert_eq!(batting_average(&innings), None);
+    }
+    #[test]
+    fn tom_total_runs() {
+        // Tom's 54 + 12 = 66. Sam's 20 is kept under Sam, not added to Tom.
+        let innings = [
+            (String::from("Tom"), 54),
+            (String::from("Sam"), 20),
+            (String::from("Tom"), 12),
+        ];
+        let totals = total_runs(&innings);
+        assert_eq!(totals.get("Tom"), Some(&66));
     }
 }
