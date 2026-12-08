@@ -1,0 +1,9 @@
+name: cargo test # name of the workflow
+on: push # so that on push this workflow is attempted
+jobs: # the jobs I'm wanting to run in the workflow
+  cargo-test: # this job's name
+    runs-on: ubuntu-latest # the linux vm this is to run on, after it is done it is thrown away
+    steps: # the steps that this job will take
+      - uses: actions/checkout@v7 # checks out the whole github repo that on push will copy the repo into the linux vm citied earlier
+      - run: cargo test # the name of the command that we want to run
+        working-directory: cricket_stats # the folder that cargo test will run in
