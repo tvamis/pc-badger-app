@@ -1,0 +1,9 @@
+name: gha2-cold
+on: push
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+        working-directory: cricket_stats
